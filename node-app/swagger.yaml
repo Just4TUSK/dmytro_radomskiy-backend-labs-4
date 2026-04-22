@@ -1,0 +1,68 @@
+openapi: 3.0.0
+info:
+  title: Keycloak OAuth2 Integration API
+  description: Лабораторна робота №4 - Налаштування потоків OAuth 2.0 за допомогою Keycloak
+  version: 1.0.0
+
+servers:
+  - url: http://localhost/node
+    description: Локальний сервер додатку
+
+components:
+  securitySchemes:
+    # 1. Authorization Code Flow
+    keycloakAuthCode:
+      type: oauth2
+      description: Standard Flow
+      flows:
+        authorizationCode:
+          authorizationUrl: http://localhost:8080/realms/Dmytro/protocol/openid-connect/auth
+          tokenUrl: http://localhost:8080/realms/Dmytro/protocol/openid-connect/token
+          scopes:
+            openid: "Стандартний ідентифікатор сесії"
+            profile: "Доступ до даних профілю"
+
+    # 2. Implicit Flow
+    keycloakImplicit:
+      type: oauth2
+      description: Implicit Flow
+      flows:
+        implicit:
+          authorizationUrl: http://localhost:8080/realms/Dmytro/protocol/openid-connect/auth
+          scopes:
+            openid: "Стандартний доступ"
+
+    # 3. Password Credentials Flow
+    keycloakPassword:
+      type: oauth2
+      description: Прямий логін через ім'я користувача та пароль (Direct Access Grants)
+      flows:
+        password:
+          tokenUrl: http://localhost:8080/realms/Dmytro/protocol/openid-connect/token
+          scopes: {}
+
+    # 4. Client Credentials Flow
+    keycloakClientCredentials:
+      type: oauth2
+      description: Авторизація між сервісами (Service Account)
+      flows:
+        clientCredentials:
+          tokenUrl: http://localhost:8080/realms/Dmytro/protocol/openid-connect/token
+          scopes: {}
+
+security:
+  - keycloakAuthCode: [openid, profile]
+
+paths:
+  /secure-data:
+    get:
+      summary: Приклад захищеного ресурсу
+      responses:
+        '200':
+          description: Успішний доступ
+        '401':
+          description: Неавторизовано
+      security:
+        - keycloakAuthCode: [openid]
+        - keycloakPassword: []
+        - keycloakClientCredentials: []
